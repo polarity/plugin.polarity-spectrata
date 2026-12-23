@@ -1,12 +1,12 @@
 # Spectrata
 
-Spectrata is an FFT-based spectral compressor built on top of a
-vendored NIH-plug snapshot. The repository is organized as a plugin project
-first: the product crate lives in `plugin/`, and the framework crates it
-depends on live in `framework/`.
+Spectrata is a spectral compressor with an eight-band EQ for Windows, macOS and Linux.
 
-The current plugin feature set is intentionally focused on three compressor
-modes:
+![Spectrata processing audio in Pink Noise mode with the input spectrum, threshold and gain changes visible](screenshots/spectrata_active_windows.png)
+
+[Downloads](#downloads) | [Build from source](#build)
+
+Spectrata offers three compression modes.
 
 - Pink Noise
 - Sidechain Matching
@@ -26,19 +26,18 @@ separate preset and theme folders and does not migrate old settings.
 | VST3 | `7BAD6DBC353940BBBEEFDF2BCCB5ECB8` (canonical class ID) |
 | AUv2 | `aufx:Sptr:Pola` |
 
-[Interface design](docs/design/Spectrata.figcraft) · [Preview](docs/design/spectrata-threshold.png)
 The Studio Glass editor includes output metering, optional automatic gain
 compensation and clipping, and peak-checked MAX-S normalization.
 
 ## Downloads
 
-Open the [Spectrata builds](https://github.com/polarity/plugin.polarity-spectrata/actions/workflows/build.yml)
-while signed in to GitHub. Select a successful run and download your platform
-under **Artifacts**. Extract the archive and follow the included README.
+Download the archive for your platform from [GitHub Releases](https://github.com/polarity/plugin.polarity-spectrata/releases)
+and follow the included README. Until the first release, signed-in GitHub users
+can download the [initial development build](https://github.com/polarity/plugin.polarity-spectrata/actions/runs/51360470409#artifacts).
 
 Each build includes CLAP, VST3 and a standalone app for Windows x86-64,
 Linux x86-64 or universal macOS (Intel and Apple Silicon). macOS also includes
-AUv2. These development builds are unsigned on Windows and ad-hoc signed
+AUv2. Builds are unsigned on Windows and ad-hoc signed
 on macOS, without notarization.
 
 ## Repository Layout
@@ -54,6 +53,12 @@ on macOS, without notarization.
 | `framework/cargo_nih_plug/` | Optional `cargo nih-plug` wrapper |
 | `docs/` | Project-specific technical notes |
 
+## Release workflow
+
+Push a version tag matching `plugin/Cargo.toml` (for example, `v0.1.0`) to
+build all platforms and publish a GitHub Release with SHA-256 checksums.
+Branch pushes skip CI. A manual [workflow run](https://github.com/polarity/plugin.polarity-spectrata/actions/workflows/build.yml)
+only produces test artifacts.
 
 ## Build
 
@@ -117,6 +122,10 @@ and Reset colors. Confirmed colors apply to every instance of this plugin.
 See [Theming](docs/theming.md) for the portable JSON format and configuration path.
 
 ## GUI Development
+
+On Windows, run `./scripts/screenshots.ps1` with Python, Tk and Pillow installed
+to reproduce the active screenshot. Keep the top-left 1360 x 736 pixels of the
+primary display unobstructed. Use `-Check` to compare against the tracked PNG.
 
 The plugin theme lives at `plugin/src/editor/theme.css`. Run the standalone
 with the `hot-reload` feature to load this CSS from disk and automatically

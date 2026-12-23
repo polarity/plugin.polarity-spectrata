@@ -229,6 +229,10 @@ impl TryFrom<UserCurvePresetFile> for CurvePreset {
 }
 
 pub(crate) fn user_preset_dir() -> Option<PathBuf> {
+    #[cfg(feature = "screenshot")]
+    if let Some(root) = std::env::var_os("SPECTRATA_CAPTURE_PROFILE").map(PathBuf::from) {
+        return Some(root.join(USER_PRESET_FOLDER));
+    }
     ProjectDirs::from("de", "Polarity-Music", crate::PRODUCT_NAME)
         .map(|dirs| dirs.config_dir().join(USER_PRESET_FOLDER))
 }

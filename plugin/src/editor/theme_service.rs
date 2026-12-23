@@ -148,6 +148,10 @@ fn directory_entries(path: &Path) -> Result<(PathBuf, Vec<BrowserEntry>), String
 }
 
 pub fn theme_path() -> Result<PathBuf, String> {
+    #[cfg(feature = "screenshot")]
+    if let Some(root) = std::env::var_os("SPECTRATA_CAPTURE_PROFILE").map(PathBuf::from) {
+        return Ok(root.join("theme.json"));
+    }
     directories::BaseDirs::new()
         .map(|dirs| {
             dirs.config_dir()

@@ -39,6 +39,8 @@ triple_buffer = "6.2"
 clap-wrapper = { version = "=0.3.1", default-features = false, features = ["auv2"] }
 
 [features]
+# Use a temporary profile when capturing the README through the CLAP host.
+screenshot = []
 # Read theme.css from disk at runtime and reload it while the editor is open.
 hot-reload = []
 

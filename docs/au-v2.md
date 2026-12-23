@@ -1,7 +1,8 @@
 # AUv2 build and packaging
 
-Status: integrated; native macOS build, `auval` and Logic Pro acceptance still
-need to be run. Windows checks cannot establish macOS compatibility.
+The [native macOS CI run](https://github.com/polarity/plugin.polarity-spectrata/actions/runs/51358518821)
+built the universal component and passed strict `auval`. Logic Pro acceptance
+remains unverified.
 
 ## Implementation and identity
 
@@ -43,8 +44,8 @@ For a native-only build, use `cargo xtask bundle polarity_spectrata --release
 
 The macOS job in `.github/workflows/build.yml` packages with `--universal
 --validate` before archiving. Validation temporarily copies the component to
-`/Library/Audio/Plug-Ins/Components`, refreshes `AudioComponentRegistrar`, lists
-registered units and runs `auval -strict -v aufx Sptr Pola`. It requires both a
+`/Library/Audio/Plug-Ins/Components`, refreshes `AudioComponentRegistrar`, waits for
+the exact registered AU identity and runs `auval -strict -v aufx Sptr Pola`. It requires both a
 successful exit and the validation success message. It refuses to overwrite an
 installed component, and removes its temporary install even if validation
 fails. Commands have explicit timeouts. `--validate` needs sudo privileges and

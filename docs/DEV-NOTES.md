@@ -1,5 +1,19 @@
 # Development Notes
 
+## macOS CI could not find Spectrata in auval — 2026-12-23
+
+The first universal build passed the signature and export checks but
+`auval -a` omitted Spectrata. Validation then failed with error -50.
+The packaging script assumed an unprivileged registrar restart and a single
+listing were enough. In `scripts/bundle-auv2.py`, refresh the registrar with
+sudo on the isolated runner, poll for `aufx Sptr Pola` with a deadline, and
+refresh again after cleanup. Keep the executable mode explicit.
+All six packaging tests passed, including delayed registration. The macOS
+job in [run 51358518821](https://github.com/polarity/plugin.polarity-spectrata/actions/runs/51358518821)
+listed Spectrata and passed strict validation. Its subsequent architecture
+check failed because `lipo -verify_arch` consumed the filename as an architecture.
+In `.github/workflows/build.yml`, place the filename before that flag.
+
 ## FL Studio 26 CLAP crash when changing FFT bins â€” 2026-07-22
 - Context: Polarity-SC-Dark 0.5.4 CLAP in FL Studio 26.1.2.5557 on Windows; VST3 was unaffected.
 - Symptom: Changing FFT Window/bins aborted FL Studio with `0xc0000409`; first-chance dumps showed `already mutably borrowed` and, under rapid changes, `real-time forward FFT failed; buffer sizes are expected to match`.

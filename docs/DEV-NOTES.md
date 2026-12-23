@@ -1,6 +1,16 @@
 # Development Notes
 
-## macOS CI could not find Spectrata in auval — 2026-12-23
+## Repeatable Windows CLAP screenshot - 2026-12-23
+
+A fixed delay after processing the same audio sometimes changed one meter LED.
+The editor releases peaks using elapsed wall time. The Windows host in
+`scripts/capture_clap.py` now waits for both output meters to reach 13 lit
+segments after processing identical left and right input. The screenshot
+feature redirects presets and theme settings to a temporary directory.
+`scripts/screenshots.ps1` and two subsequent `-Check` runs produced six
+identical 1360 x 736 images at native desktop density and 100% editor zoom.
+
+## macOS CI could not find Spectrata in auval - 2026-12-23
 
 The first universal build passed the signature and export checks but
 `auval -a` omitted Spectrata. Validation then failed with error -50.

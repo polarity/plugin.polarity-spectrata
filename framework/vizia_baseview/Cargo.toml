@@ -1,0 +1,21 @@
+[package]
+name = "vizia_baseview"
+version = "0.1.0"
+authors = ["George Atkinson <geomyles@yahoo.co.uk>", "Billy Messenger <BillyDM@protonmail.com>"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/vizia/vizia"
+description = "Baseview backend for vizia"
+
+[dependencies]
+vizia_core = { git = "https://github.com/robbert-vdh/vizia.git", tag = "patched-2024-05-06" }
+vizia_input = { git = "https://github.com/robbert-vdh/vizia.git", tag = "patched-2024-05-06" }
+vizia_id = { git = "https://github.com/robbert-vdh/vizia.git", tag = "patched-2024-05-06" }
+
+baseview = { git = "https://github.com/RustAudio/baseview.git", rev = "2c1b1a7b0fef1a29a5150a6a8f6fef6a0cbab8c4", features = ["opengl"] }
+raw-window-handle = "0.5.2"
+femtovg = "0.7.0"
+lazy_static = "1.4.0"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_Input_KeyboardAndMouse"] }

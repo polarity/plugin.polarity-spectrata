@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "Polarity Dark",
+  "colors": {
+    "primary": "#6AC8D8",
+    "secondary": "#E6B23A",
+    "background": "#0B0D14",
+    "surface": "#121624",
+    "text": "#F5F7FB",
+    "muted_text": "#8C92A4",
+    "selection": "#6AC8D8",
+    "graph_signal": "#BFBFBF"
+  }
+}

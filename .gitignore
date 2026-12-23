@@ -1,0 +1,8 @@
+/target/
+/.tmp/
+/.vscode/
+/.cargo/*
+!/.cargo/config.toml
+/.codex-tmp/
+__pycache__/
+/docs/community-feedback.md

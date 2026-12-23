@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = [
+  "plugin",
+  "framework/nih_plug",
+  "framework/nih_plug_derive",
+  "framework/nih_plug_vizia",
+  "framework/nih_plug_xtask",
+  "framework/cargo_nih_plug",
+  "framework/xtask",
+  "framework/vizia_baseview",
+  "framework/vst3-com",
+]
+
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
+[profile.profiling]
+inherits = "release"
+debug = true
+strip = "none"
+
+# VIZIA rematches the editor stylesheet on hover. Unoptimized selector matching
+# takes ~180 ms in this editor, making debug GUI feedback visibly lag behind input.
+# Optimize dependencies as a unit: VIZIA's style engine calls through generic
+# selector/storage code and widget callbacks across several crates.
+[profile.dev.package."*"]
+opt-level = 2
+debug = 0
+debug-assertions = false
+
+# NIH-plug's debug allocator requires the guard type from this dependency.
+[profile.dev.package.assert_no_alloc]
+debug-assertions = true
+
+[profile.dev.package.nih_plug_vizia]
+opt-level = 2
+
+[profile.dev.package.vizia_baseview]
+opt-level = 2
+
+[profile.dev.package.polarity_spectrata]
+opt-level = 1
+
+
+[patch."https://github.com/robbert-vdh/vizia.git"]
+vizia_baseview = { path = "framework/vizia_baseview" }
+
+# Keep the pinned VST3 bindings, but fix their expression-position vtable macro.
+[patch."https://github.com/robbert-vdh/vst3-sys.git"]
+vst3-com = { path = "framework/vst3-com" }

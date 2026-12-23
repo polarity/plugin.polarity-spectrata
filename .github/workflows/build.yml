@@ -71,9 +71,10 @@ jobs:
           restore-keys: |
             ${{ matrix.name }}-${{ matrix.cross-target }}-
 
-      - name: Cache Cargo registry and target
-        if: "!startsWith(matrix.os, 'windows')"
-        uses: actions/cache@v4
+      - name: Restore Cargo registry and target
+        id: unix-cache
+        if: runner.os != 'Windows'
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry/index/
@@ -122,6 +123,17 @@ jobs:
 
             cargo xtask bundle "${package_args[@]}" --release --locked
           fi
+
+      - name: Cache compiled Unix targets before host validation
+        if: runner.os != 'Windows' && steps.unix-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ steps.unix-cache.outputs.cache-primary-key }}
 
       - name: Package and validate universal AUv2 component
         if: runner.os == 'macOS'

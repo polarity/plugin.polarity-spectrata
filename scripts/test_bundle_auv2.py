@@ -60,8 +60,17 @@ class PackagingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bundle.metadata("1.256.0")
 
+    def test_wait_for_exact_registration(self):
+        with patch.object(bundle, "run", side_effect=[
+            "aufx PlGl Pola - GLUE", "aufx Sptr Pola - Spectrata",
+        ]), patch.object(bundle.time, "sleep") as sleep:
+            bundle.wait_for_registration()
+            sleep.assert_called_once_with(2)
+
     def test_validation_failure_still_removes_temporary_install(self):
         def tool(*args, **kwargs):
+            if args == ("auval", "-a"):
+                return "aufx Sptr Pola - Spectrata"
             if args[0] == "auval" and "-v" in args:
                 raise subprocess.CalledProcessError(1, args, output="Validation failed")
             return ""

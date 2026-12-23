@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 
 
@@ -67,6 +68,24 @@ def check_binary(binary, universal):
                 raise RuntimeError(f"Missing {symbol} in {architecture}: {binary}")
 
 
+def refresh_registrar():
+    subprocess.run(["sudo", "killall", "-9", "AudioComponentRegistrar"],
+                   check=False, timeout=15)
+
+
+def wait_for_registration():
+    identity = [AU_TYPE, AU_SUBTYPE, AU_MANUFACTURER]
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        listing = run("auval", "-a", timeout=15)
+        for line in listing.splitlines():
+            if line.split()[:3] == identity:
+                print(line, flush=True)
+                return
+        time.sleep(2)
+    raise RuntimeError(f"AU registration timed out for {identity}: {listing}")
+
+
 def validate(component):
     # Register the actual packaged bundle. Never replace an installed plugin.
     destination = Path("/Library/Audio/Plug-Ins/Components") / component.name
@@ -75,8 +94,8 @@ def validate(component):
     run("sudo", "mkdir", "-p", destination.parent)
     try:
         run("sudo", "ditto", component, destination)
-        subprocess.run(["killall", "AudioComponentRegistrar"], check=False)
-        print(run("auval", "-a", timeout=60), flush=True)
+        refresh_registrar()
+        wait_for_registration()
         output = run("auval", "-strict", "-v", AU_TYPE, AU_SUBTYPE,
                      AU_MANUFACTURER, timeout=120)
         print(output, flush=True)
@@ -84,7 +103,7 @@ def validate(component):
             raise RuntimeError("auval did not report successful validation")
     finally:
         run("sudo", "rm", "-rf", destination)
-        subprocess.run(["killall", "AudioComponentRegistrar"], check=False)
+        refresh_registrar()
 
 
 def main():
@@ -108,6 +127,7 @@ def main():
         executable = staged / "Contents/MacOS" / NAME
         executable.parent.mkdir(parents=True)
         shutil.copy2(source, executable)
+        executable.chmod(0o755)
         resources = staged / "Contents/Resources"
         resources.mkdir()
         shutil.copy2(ROOT / "licenses/THIRD-PARTY-NOTICES-AUv2.txt", resources)
